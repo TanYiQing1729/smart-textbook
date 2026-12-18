@@ -22,16 +22,16 @@ function i(key,size=18){return `<svg class="ico" viewBox="0 0 24 24" width="${si
 function b(k,label,val='',cls='btn',extra=''){return `<button type="button" class="${cls}" data-act="${k}" data-v="${esc(val)}" ${extra}>${label}</button>`}
 const pill=(k,items,sel)=>`<div class="seg">${items.map(([v,t])=>b(k,t,v,'seg-item'+(v==sel?' sel':''),`aria-pressed="${v==sel}"`)).join('')}</div>`;
 const cite=(ref,txt)=>b("source",`${i("book",14)} ${txt||((ref.startsWith('check'))?'本讲自检':'§'+ref)}`,ref,"cite");
-const skills={def:'误差定义',grid:'网格步数',prop:'传播控制',order:'整体估阶',cond:'条件辨析'};
-const refs={def:'1.4.1',grid:'1.1',prop:'1.5',order:'1.6',cond:'check-4'};
+const skills={grid:'网格步数',step:'单步构造与计算',def:'误差定义',prop:'传播控制',order:'整体估阶',cond:'条件辨析'};
+const refs={grid:'1.1',step:'1.2',def:'1.3.1',prop:'1.4',order:'1.5',cond:'check-4'};
 const statusMap={u:'待观察',v:'待核实',w:'需补强',h:'提示下完成',f:'已有思路',p:'独立通过',r:'延迟复核通过',x:'待复核'};
 const modes={learn:'学习',practice:'练习',exam:'备考'};
 const stamp=(t,long=false)=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',...(long?{second:'2-digit'}:{})});
 const day=t=>{const d=new Date(t);return [d.getFullYear(),d.getMonth(),d.getDate()].join('-')};
 function fresh(name,trial=false){
- return {name,trial,mode:'learn',tab:'lesson',sec:(typeof DEFAULT_SECTION!=='undefined'?DEFAULT_SECTION:'1.6'),desk:'photo',views:{},autohints:{},bookView:'deep',method:'euler',n:16,view:'global',compare:null,phase:'predict',focus:'prop',chat:[],ask:'',tasks:{},activeTask:'prop',assess:null,results:[],used:[],skills:Object.fromEntries(Object.keys(skills).map(k=>[k,'u'])),history:[],suggest:null,lookup:null,feedback:null,dayOffset:0,seenHelp:false}
+ return {name,trial,mode:'learn',tab:'lesson',sec:(typeof DEFAULT_SECTION!=='undefined'?DEFAULT_SECTION:'1.1'),desk:'photo',views:{},autohints:{},bookView:'deep',method:'euler',n:16,view:'global',compare:null,phase:'predict',focus:'prop',chat:[],ask:'',tasks:{},activeTask:'prop',assess:null,results:[],used:[],skills:Object.fromEntries(Object.keys(skills).map(k=>[k,'u'])),history:[],suggest:null,lookup:null,feedback:null,dayOffset:0,seenHelp:false}
 }
-const key='ode_tutor_chapter_1_demo_1217_v2';
+const key='ode_tutor_chapter_1_v3';
 let persisted=true;let db;
 try{db=JSON.parse(localStorage.getItem(key)||'null')}catch(e){persisted=false}
 if(!db||!db.people?.[db.active]) db={active:'mine',people:{mine:fresh('体验学生'),lin:fresh('林同学',true)}};
@@ -99,12 +99,13 @@ function miniProfile(){
 function seed(){
  const was=s;s=db.people.lin;
  s.dayOffset=-1;s.phase='prop';s.n=32;s.compare={n:16,m:'euler',pred:'quarter'};s.focus='prop';
+ log('手算前向 Euler 两步','“U₁ = 0.75，第二步用新斜率 −0.75，得 U₂ = 0.5625。”',{step:'p'},'能正确更新斜率并完成单步递推计算。','1.2.4',{sim:true,proof:['step']});
  log('提问 · 局部与整体误差','“步长减半，终点误差怎么只减半了？”',{},'记录关注主题，等待作答。','1.7',{question:true,sim:true});
- log('解释网格变化','“第一步和终点不同。步数翻倍，可是不用管放大吧？”',{grid:'f',prop:'v'},'能解释步数，传播控制仍需核实。','1.5',{sim:true});
- s.mode='practice';log('辨析稳定性','“稳定意味着每一步都不能放大。”',{prop:'v'},'两次回答均遗漏固定区间上的统一界。','1.5',{sim:true});
- log('查看讲义后修正','“每一步可以放大，但乘积应有与步长无关的上界。”',{prop:'h',order:'h'},'参考 §1.5 完成推导，优先换题核实。','1.5',{sim:true,help:true});
+ log('解释网格变化','“第一步和终点不同。步数翻倍，可是不用管放大吧？”',{grid:'f',prop:'v'},'能解释步数，传播控制仍需核实。','1.4',{sim:true});
+ s.mode='practice';log('辨析稳定性','“稳定意味着每一步都不能放大。”',{prop:'v'},'两次回答均遗漏固定区间上的统一界。','1.4',{sim:true});
+ log('查看讲义后修正','“每一步可以放大，但乘积应有与步长无关的上界。”',{prop:'h',order:'h'},'参考 §1.4 完成推导，优先换题核实。','1.4',{sim:true,help:true});
  s.mode='learn';s.dayOffset=0;
- recommend('exam','prop','独立验证','昨天你借助 §1.5 解释了误差传播。今天试着在新题中独立完成。');
- s.chat=[{a:'昨天你已经说明步数会翻倍，也在提示下补全了传播放大界。今天想直接试一道新题，还是先回看讲义？',ref:'1.5'}];s.phase='ready';s.seeded=true;s=was;save()
+ recommend('exam','prop','独立验证','昨天你借助 §1.4 解释了误差传播。今天试着在新题中独立完成。');
+ s.chat=[{a:'昨天你已经完成 Euler 手算，也借助 §1.4 补全了传播放大界。今天想直接试一道新题，还是先回看讲义？',ref:'1.4'}];s.phase='ready';s.seeded=true;s=was;save()
 }
 if(!db.people.lin.seeded)seed();

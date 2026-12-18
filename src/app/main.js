@@ -2,7 +2,7 @@ const brand=`<span class="logo"><svg viewBox="0 0 40 40" width="38" height="38" 
 let observer;
 function header(){
  const locked=isLocked();
- return `<header><div class="topwrap"><div class="brand">${brand}<strong>微分方程数值解法</strong><span>智慧教材 2.0</span></div>
+ return `<header><div class="topwrap"><div class="brand">${brand}<strong>微分方程数值解法</strong><span>${esc(typeof BOOK_VERSION!=='undefined'?BOOK_VERSION:'智慧教材 3.0')}</span></div>
  <nav>${Object.entries(modes).map(([key,title],n)=>b('mode',`${i(['book','pen','exam'][n],18)} ${title}`,key,'nav'+(s.mode===key?' active':''),s.mode===key?'aria-current="page"':'')).join('')}</nav>
  <div class="tools">${locked?`<span class="mini">${i('lock')}独立作答中</span>`:`${b('profile',i('bars',17)+'<span>学习画像</span>','','btn small','aria-label="学习画像"')}${b('students',`<span class="avatar">${esc(s.name.slice(0,1))}</span><span>${esc(s.name)}</span>${i('down',14)}`,'','student','aria-label="切换学习档案"')}`}</div></div></header>`
 }

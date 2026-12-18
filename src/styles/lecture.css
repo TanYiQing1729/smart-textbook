@@ -38,8 +38,12 @@
 .lecture .math-block.kind-lemma{border-left-color:#3a6ea5;background:#f4f8fc}
 .lecture .math-block.kind-lemma .math-block-title{color:#264b73}
 .lecture .math-block.kind-theorem{border-left-color:#076a5f;background:#eaf6f3}
+.lecture .math-block.kind-proposition{border-left-color:#1a7a6e;background:#eef8f6}
 .lecture .math-block.kind-corollary{border-left-color:#2d7d74;background:#f2faf8}
+.lecture .math-block.kind-example{border-left-color:#4b7f8c;background:#f3f8fa}
+.lecture .math-block.kind-example .math-block-title{color:#214e5a}
 .lecture .math-block.kind-proof{border-left-color:#9bb0b8;background:#f8fafb}
+.lecture .math-block.kind-proof::after{content:"";display:block;clear:both}
 .lecture .math-block.kind-proof .math-block-title{color:#4a606d;font-style:italic}
 .lecture .math-block.kind-remark{border-left-color:#d49b4b;background:#fcf8f0}
 .lecture .math-block.kind-remark .math-block-title{color:#7c521b}

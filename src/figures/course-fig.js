@@ -1,6 +1,6 @@
 const courseFig=(()=>{
-const titles={'1.1':'把时间区间分成 N 份','1.2':'沿当前切线，一步步向前','1.3':'同一条切线，三种终点','1.4':'把第一步的偏差放大看','1.5':'追踪两次计算之间的距离','1.6':'追踪每一步留下的误差','1.8':'两种方法从哪里取斜率？'};
-const defaults=()=>({'1.1':{n:4,k:2},'1.2':{n:4,k:1},'1.3':{n:4,mode:1},'1.4':{n:4,mode:1},'1.5':{n:4,rate:1,delta:1},'1.6':{n:4,k:1,mode:0},'1.8':{n:4,mode:0}});
+const titles={'1.1':'把时间区间分成 N 份','1.2':'沿当前切线，一步步向前','1.3':'把第一步的偏差放大看','1.4':'追踪两次计算之间的距离','1.5':'追踪每一步留下的误差','1.6':'同一条切线，三种终点','1.8':'两种方法从哪里取斜率？'};
+const defaults=()=>({'1.1':{n:4,k:2},'1.2':{n:4,k:1},'1.3':{n:4,mode:1},'1.4':{n:4,rate:1,delta:1},'1.5':{n:4,k:1,mode:0},'1.6':{n:4,mode:1},'1.8':{n:4,mode:0}});
 let states=defaults(),root=null,watch=null,timer=null;
 const teal='#087e70',navy='#405677',gold='#bb5d21',gray='#647887',pale='#dfe9e9',mint='#eaf7f4';
 const arr=(n,f)=>Array.from({length:n},(_,i)=>f(i)),round=n=>+n.toFixed(2),dec=(n,d=5)=>String(+n.toFixed(d)).replace('-','−');
@@ -24,15 +24,15 @@ const pick=(label,key,opts)=>`<div class="cf2-pick" role="group" aria-label="${l
 function controls(sec){
  const mesh=(ns=[4,8,16,32])=>pick('步数 N','n',ns);
  const step=(ns=[2,4,8,16])=>pick('步长 h','n',ns.map(n=>[n,'1/'+n]));
- const slider=(name,id='k')=>`<label class="cf2-slide"><span>${name} <b data-cf-label="${id}"></b></span><input type="range" data-cf-key="${id}" min="${id==='delta'||sec==='1.6'?1:0}" max="10" step="1"></label>`;
+ const slider=(name,id='k')=>`<label class="cf2-slide"><span>${name} <b data-cf-label="${id}"></b></span><input type="range" data-cf-key="${id}" min="${id==='delta'||sec==='1.5'?1:0}" max="10" step="1"></label>`;
  const modes=options=>pick('观察','mode',options.map((t,i)=>[i,t]));
  switch(sec){
   case '1.1':return mesh()+slider('选中节点');
   case '1.2':return mesh([2,4,8,16])+`<div class="cf2-actions"><button type="button" data-cf-do="back">上一步</button><button type="button" data-cf-do="next">走一步</button><button type="button" data-cf-do="play"></button></div>`;
-  case '1.3':return step([2,4,8])+modes(['Euler 预测','一次校正','隐式梯形']);
-  case '1.4':return step([2,4,8,16,32])+modes(['解与切线','偏差对比']);
-  case '1.5':return pick('系数 λ','rate',[[-1,'−1'],[0,'0'],[1,'1'],[2,'2']])+mesh([4,8,16,64])+slider('初始差值','delta');
-  case '1.6':return mesh()+modes(['全部叠加','单项传播'])+slider('误差来源');
+  case '1.3':return step([2,4,8,16,32])+modes(['解与切线','偏差对比']);
+  case '1.4':return pick('系数 λ','rate',[[-1,'−1'],[0,'0'],[1,'1'],[2,'2']])+mesh([4,8,16,64])+slider('初始差值','delta');
+  case '1.5':return mesh()+modes(['全部叠加','单项传播'])+slider('误差来源');
+  case '1.6':return step([2,4,8])+modes(['Euler 预测','一次校正','隐式梯形']);
   case '1.8':return step([2,4,8])+modes(['改进 Euler（RK）','两步 Adams']);
  }
 }
@@ -184,14 +184,14 @@ function mount(el,sec){
   const slider=host.querySelector('input');
   if(slider){
    let key=slider.dataset.cfKey;slider.max=key==='delta'?10:s.n;slider.value=s[key];
-   host.querySelector('[data-cf-label]').textContent=key==='delta'?dec(s.delta/100):sec==='1.6'?`第 ${s.k} 步`:'t'+sub(s.k);
+   host.querySelector('[data-cf-label]').textContent=key==='delta'?dec(s.delta/100):sec==='1.5'?`第 ${s.k} 步`:'t'+sub(s.k);
   }
   if(sec==='1.2'){
    host.querySelector('[data-cf-do="back"]').disabled=s.k===0;
    host.querySelector('[data-cf-do="next"]').textContent=s.k===s.n?'从头开始':'走一步';
    host.querySelector('[data-cf-do="play"]').textContent=timer!==null?'暂停':'连续播放'
   }
-  let fn={'1.3':predictor,'1.4':local,'1.5':propagation,'1.6':contributions,'1.8':slopes}[sec];
+  let fn={'1.3':local,'1.4':propagation,'1.5':contributions,'1.6':predictor,'1.8':slopes}[sec];
   view.innerHTML=fn?fn(W,s):gridOrEuler(sec,W,s)
  }
  host.addEventListener('input',event=>{
@@ -206,7 +206,7 @@ function mount(el,sec){
    if(field==='n'){
     if(sec==='1.1')s.k=Math.round(s.k*value/s.n);
     if(sec==='1.2'&&s.n!==+value)s.k=0;
-    if(sec==='1.6')s.k=Math.min(s.k,+value)
+    if(sec==='1.5')s.k=Math.min(s.k,+value)
    }
    s[field]=+value
   }

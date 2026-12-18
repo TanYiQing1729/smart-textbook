@@ -1,15 +1,16 @@
 function item(skill,label,options,correct,why,ref){return {skill,label,options,correct,why,ref}}
 const countItem=item('grid','区间固定为 [0,1]，需要走几步？',['h 步','1/h 步','1/h² 步'],1,'用区间长度 1 除以步长 h，步数 N = 1/h。','1.1');
-const propItem=item('prop','误差从任意一步传到终点，需要怎样的控制？',['每一步都不能放大','每步放大不超过 2 即可','总放大倍数有与 h 无关的上界'],2,'每步至多乘 1 + hL，连乘至多 N 次，得到 (1 + hL)ᴺ ≤ exp(L)。','1.5');
-const orderItem=item('order','在上述条件下，能保证的最紧整体误差阶是？',['O(h)','O(h²)','O(1)'],0,'至多累积 1/h 项，每项不超过 exp(L)Ch²，终点误差至多为 C exp(L)h。','1.6');
+const propItem=item('prop','误差从任意一步传到终点，需要怎样的控制？',['每一步都不能放大','每步放大不超过 2 即可','总放大倍数有与 h 无关的上界'],2,'每步至多乘 1 + hL，连乘至多 N 次，得到 (1 + hL)ᴺ ≤ exp(L)。','1.4');
+const orderItem=item('order','在上述条件下，能保证的最紧整体误差阶是？',['O(h)','O(h²)','O(1)'],0,'至多累积 1/h 项，每项不超过 exp(L)Ch²，终点误差至多为 C exp(L)h。','1.5');
 const propPrompt='在固定区间 [0,1] 上，初值精确，f 对状态变量一致 Lipschitz。假设前向 Euler 每步误差不超过 Ch²，C 与步长无关。请解释终点误差如何随步长变化。';
 const drills={
- prop:{title:'追踪第一步误差的去向',prompt:propPrompt,equation:'|Rₙ| ≤ Ch²，　Nh = 1，　e₀ = 0',ask:'第一步的偏差经过后面许多步后，为什么仍能用一个固定倍数来估计？',items:[countItem,propItem,orderItem],hints:['先把旧误差的传播和每步新产生的误差拆开。','|eₙ₊₁| ≤ (1 + hL)|eₙ| + Ch²。第一项最多会传递几次？','用 1+x ≤ exp(x)，将连乘化成指数，注意 Nh = 1。'],ref:'1.5'},
  grid:{title:'固定区间，一共走几步？',prompt:'在 [0,1] 上用均匀网格。先取 h = 1/16，再把步长减半。比较网格的变化，并写出一般关系。',equation:'tₙ = nh，　Nh = 1',ask:'画一条从 0 到 1 的线段。每一小段变短时，需要几段才能到达同一个终点？',items:[countItem,item('grid','步长从 1/16 变为 1/32 时，步数怎样变？',['16 → 8','16 → 16','16 → 32'],2,'区间不变，步长减半，步数翻倍。','1.1')],hints:['先试试长度为 1/4 的网格。','步数与步长的乘积等于全区间的长度。'],ref:'1.1'},
- def:{title:'两本教材，两个误差阶？',prompt:'本讲义的 Rₙ 从精确起点出发，未除以步长。另一份资料用 τₙ = Rₙ/h。请用前向 Euler 法核对两种说法。',equation:'Rₙ = h²u″(tₙ)/2 + O(h³)',ask:'先看清分母，再讨论谁是一阶、谁是二阶。',items:[item('def','本讲义的一步误差一般是什么量级？',['O(h²)','O(h)','O(h³)'],0,'Taylor 展开中首先保留的误差项含 h²。','1.4.2'),item('def','换成 τₙ = Rₙ/h 后，一般是什么量级？',['O(h³)','O(h)','O(h²)'],1,'除以 h 后幂次降低 1。两个定义可以同时成立。','1.4.1')],hints:['圈出两个表达式里不同的因子。','将 h² 写作 h × h，再与分母约去一个 h。'],ref:'1.4.1'},
- order:{title:'从局部误差到整体误差',prompt:'沿用前向 Euler 法的固定区间假设，初值精确。现在已经知道每一步的新误差传到终点时至多被放大 exp(L) 倍。',equation:'|Rₙ| ≤ Ch²，　0 ≤ nh ≤ 1',ask:'给每项找一个共同的上界，再数一数一共有几项。',items:[countItem,orderItem],hints:['把误差写成各步贡献的和。','每项至多为 C exp(L)h²，总共 N 项。'],ref:'1.6'},
- cond:{title:'只知道局部误差，够吗？',prompt:'考虑区间 [0,1] 上的两种误差传播估计。每步新误差都不超过 Ch²。只看已有误差的传播倍数，二者能得出相同的保证吗？',equation:'甲　1 + hL　　　乙　2　　　N = 1/h',ask:'随着网格加密，两个放大倍数的乘积上界有什么不同？',items:[propItem,item('cond','若只有乙的上界，能否直接保证整体一阶？',['能，单步有界就够了','不能直接保证，还要控制连乘','一定发散'],1,'2ᴺ 随 N 增长，没有统一上界。此估计不足以证明收敛，也不说明方法一定发散。','1.5')],hints:['把一步的估计连乘 N 次。','比较 exp(L) 与 2 的 N 次方，注意 N 随加密而增大。'],ref:'1.5'},
- methods:{title:'一次校正等于隐式求解吗？',prompt:'改进 Euler 和隐式梯形的终点误差都约缩小到原来的四分之一。请比较它们使用终点斜率的方式。',equation:'预测值　Ũₙ₊₁ = Uₙ + h f(tₙ, Uₙ)',ask:'请找出两个更新式右侧各自用到了哪个终点值。',items:[item('methods','改进 Euler 法使用什么计算终点斜率？',['未知的精确解','Euler 预测值','隐式方程的精确根'],1,'改进 Euler 将一次显式预测代入梯形校正。','1.3'),item('methods','同为二阶，是否表示任何方程上都能用同样的步长？',['不能，稳定性还需单独比较','是，误差阶相同就够了','是，两者递推式完全相同'],0,'同阶只说明小步长下的量级。两者的放大因子和稳定性仍有区别。','1.7')],hints:['先圈出右端的未知量。','隐式梯形要求解终点，而显式改进 Euler 已经有了预测值。'],ref:'1.3'}
+ step:{title:'用前向 Euler 法手算两步',prompt:'考虑初值问题 u′ = −u，u(0) = 1，取步长 h = 1/4。按前向 Euler 递推式依次计算前两步数值解 U₁ 与 U₂。',equation:'Uₙ₊₁ = Uₙ + h f(tₙ, Uₙ)，　f(t, u) = −u',ask:'推进到第二步时，斜率应当从哪个点重新计算？写出 U₁ 和 U₂。',items:[item('step','第一步从 U₀ = 1 出发，算出的 U₁ 等于多少？',['0.75','0.5','0.875'],0,'起点斜率为 −1，U₁ = 1 + 0.25 × (−1) = 0.75。','1.2.4'),item('step','第二步重新计算斜率后，算出的 U₂ 等于多少？',['0.5','0.5625','0.625'],1,'第二步斜率为 f(t₁, U₁) = −0.75，故 U₂ = 0.75 + 0.25 × (−0.75) = 0.5625。','1.2.4')],hints:['第一步斜率是 f(0, 1) = −1，乘以 h = 0.25 加到 U₀ 上。','第二步起点已变为 U₁ = 0.75，必须把新值代回 f(t, u) = −u 得到新斜率 −0.75。'],ref:'1.2.4'},
+ def:{title:'两本教材，两个误差阶？',prompt:'本讲义的 Rₙ 从精确起点出发，未除以步长。另一份资料用 τₙ = Rₙ/h。请用前向 Euler 法核对两种说法。',equation:'Rₙ = h²u″(tₙ)/2 + O(h³)',ask:'先看清分母，再讨论谁是一阶、谁是二阶。',items:[item('def','本讲义的一步误差一般是什么量级？',['O(h²)','O(h)','O(h³)'],0,'Taylor 展开中首先保留的误差项含 h²。','1.3.2'),item('def','换成 τₙ = Rₙ/h 后，一般是什么量级？',['O(h³)','O(h)','O(h²)'],1,'除以 h 后幂次降低 1。两个定义可以同时成立。','1.3.1')],hints:['圈出两个表达式里不同的因子。','将 h² 写作 h × h，再与分母约去一个 h。'],ref:'1.3.1'},
+ prop:{title:'追踪第一步误差的去向',prompt:propPrompt,equation:'|Rₙ| ≤ Ch²，　Nh = 1，　e₀ = 0',ask:'第一步的偏差经过后面许多步后，为什么仍能用一个固定倍数来估计？',items:[countItem,propItem,orderItem],hints:['先把旧误差的传播和每步新产生的误差拆开。','|eₙ₊₁| ≤ (1 + hL)|eₙ| + Ch²。第一项最多会传递几次？','用 1+x ≤ exp(x)，将连乘化成指数，注意 Nh = 1。'],ref:'1.4'},
+ order:{title:'从局部误差到整体误差',prompt:'沿用前向 Euler 法的固定区间假设，初值精确。现在已经知道每一步的新误差传到终点时至多被放大 exp(L) 倍。',equation:'|Rₙ| ≤ Ch²，　0 ≤ nh ≤ 1',ask:'给每项找一个共同的上界，再数一数一共有几项。',items:[countItem,orderItem],hints:['把误差写成各步贡献的和。','每项至多为 C exp(L)h²，总共 N 项。'],ref:'1.5'},
+ cond:{title:'只知道局部误差，够吗？',prompt:'考虑区间 [0,1] 上的两种误差传播估计。每步新误差都不超过 Ch²。只看已有误差的传播倍数，二者能得出相同的保证吗？',equation:'甲　1 + hL　　　乙　2　　　N = 1/h',ask:'随着网格加密，两个放大倍数的乘积上界有什么不同？',items:[propItem,item('cond','若只有乙的上界，能否直接保证整体一阶？',['能，单步有界就够了','不能直接保证，还要控制连乘','一定发散'],1,'2ᴺ 随 N 增长，没有统一上界。此估计不足以证明收敛，也不说明方法一定发散。','1.4')],hints:['把一步的估计连乘 N 次。','比较 exp(L) 与 2 的 N 次方，注意 N 随加密而增大。'],ref:'1.4'},
+ methods:{title:'一次校正等于隐式求解吗？',prompt:'改进 Euler 和隐式梯形的终点误差都约缩小到原来的四分之一。请比较它们使用终点斜率的方式。',equation:'预测值　Ũₙ₊₁ = Uₙ + h f(tₙ, Uₙ)',ask:'请找出两个更新式右侧各自用到了哪个终点值。',items:[item('methods','改进 Euler 法使用什么计算终点斜率？',['未知的精确解','Euler 预测值','隐式方程的精确根'],1,'改进 Euler 将一次显式预测代入梯形校正。','1.6.1'),item('methods','同为二阶，是否表示任何方程上都能用同样的步长？',['不能，稳定性还需单独比较','是，误差阶相同就够了','是，两者递推式完全相同'],0,'同阶只说明小步长下的量级。两者的放大因子和稳定性仍有区别。','1.7')],hints:['先圈出右端的未知量。','隐式梯形要求解终点，而显式改进 Euler 已经有了预测值。'],ref:'1.6'}
 };
 function createTask(k){
  return {text:'',answers:{},hints:0,help:[],checked:null,checkedKey:null,question:null,caret:0,context:{method:s.method,n:s.n,c:s.compare?{...s.compare}:null,quote:s.chat.filter(m=>m.q).at(-1)?.q||'',ref:s.tab==='text'?s.curRef||s.sec:''}}
@@ -79,6 +80,8 @@ function verify(){
   if(it===propItem){if(/每一?步都?不能放大/.test(z))return false;
     if(/exp\(L\)|e\^L|eᴸ|e\^\{L\}/i.test(z)&&/≤|<=|有界|上界|不超过|控制/.test(z))return true;}
   if(it===orderItem&&/O\(h\)(?!\^)|整体.{0,5}一阶/i.test(z))return true;
+  if(k==='step'&&it.label.includes('U₁')&&/(?:u_?1|第一步)[=≈为是]?0?\.75\b/i.test(z))return true;
+  if(k==='step'&&it.label.includes('U₂')&&/(?:u_?2|第二步)[=≈为是]?0?\.5625\b/i.test(z))return true;
   return null
  });
  const marks=q.items.map((it,n)=>t.answers[n]===undefined?free[n]:it.correct===t.answers[n]);
@@ -90,8 +93,8 @@ function verify(){
   if(marks[n]===true&&q.items.every((a,j)=>a.skill!==it.skill||marks[j]===true))states[it.skill]=t.help.length?'h':'f'
  });
  if(good&&k==='methods')recommend('learn','1.8','阅读 §1.8','方法比较已完成，看看如何构造更多阶段。');
- else if(good&&k==='grid')recommend('practice','prop','继续练传播','步数关系已经理清，再研究每一步留下的偏差。');
- else if(good)recommend('exam',k==='def'||q.type==='def'?'def':'prop','换题独立验证',reason);
+ else if(good&&k==='grid')recommend('practice','step','继续手算 Euler 法','步数关系已经理清，亲手跑通两步前向 Euler 计算。');
+ else if(good)recommend('exam',k==='step'||q.type==='step'?'step':k==='def'||q.type==='def'?'def':'prop','换题独立验证',reason);
  else recommend('learn',q.items[unclear].ref,'回看 §'+q.items[unclear].ref,reason);
  log(good?'完成练习 · '+q.title:'检查思路 · '+q.title,[v,...q.items.map((a,n)=>a.options[t.answers[n]]).filter(Boolean)].join('　'),states,reason,good?q.ref||q.items[0].ref:q.items[unclear].ref,{help:!!t.help.length,support:[...t.help]});
  t.advice={...s.suggest};nextAnchor='feedback'

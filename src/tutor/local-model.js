@@ -5,7 +5,7 @@ function modelSettings(){
  <label class="editor">已加载的模型名称<input id="localName" maxlength="140" value="${esc(modelOption?.name||'')}" placeholder="填写本机的实际模型标识"></label></div>
  <label class="check-model"><input type="checkbox" id="allowImage" ${modelOption?.vision?'checked':''}> 使用视觉模型，允许手动发图识别</label>
  <div class="mini">请求地址为 http://127.0.0.1:端口/v1/chat/completions</div>
- <p class="fine">启用后，提问、确认后的推导、相关讲义和五项学习状态会发给所选服务。只有点击“用视觉模型转写”才会发送原图。请确认服务可信。设置只在本次使用该档案时生效。</p>
+ <p class="fine">启用后，提问、确认后的推导、相关讲义和六项学习状态会发给所选服务。只有点击“用视觉模型转写”才会发送原图。请确认服务可信。设置只在本次使用该档案时生效。</p>
  <p class="fine">如服务限制浏览器访问，请在服务端允许当前页面来源。使用云端模型时需自备本地兼容代理，密钥保留在代理端。</p>
  <div id="testmsg" role="status"></div><div class="actions">${b('modelTest','测试文字连接')}${b('modelOn','本次启用','','btn primary')}${b('modelOff','仅用离线规则','','link')}</div>`)
 }

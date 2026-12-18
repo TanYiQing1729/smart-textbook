@@ -163,7 +163,7 @@ class MarkdownRenderer:
                     qed = '<span class="qed">□</span>' if kind == "proof" else ""
                     out.append(
                         f'<div class="math-block kind-{kind}">'
-                        f'<div class="math-block-title">{html.escape(heading)}</div>'
+                        f'<div class="math-block-title">{self.render_inline(heading, start_line)}</div>'
                         f"{inner_html}{qed}</div>"
                     )
                 else:

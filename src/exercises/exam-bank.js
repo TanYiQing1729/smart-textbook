@@ -11,7 +11,9 @@ const {examBank, examSample, examFree} = (() => {
     [3,1,2,1,false,0], [1,3,4,3,true,1], [1],
     [2,2,1,2,false,1], [3,2,2,3,true,2], [3],
     [1,1,5,1,false,2], [2,3,4,2,true,0], [4],
-    [3,1,3,4,false,1], [1,4,2,2,true,3], [5]
+    [3,1,3,4,false,1], [1,4,2,2,true,3], [5],
+    // 单步法构造与手算：['step', lam, u0, hDenom] 对应 u' = -lam * u, u(0) = u0, h = 1/hDenom on [0,1]
+    ['step',2,1,4], ['step',1,2,4], ['step',2,1,5]
   ];
   const item = (seed,skill,label,answers,why,ref) => {
     const [right,b,c] = answers;
@@ -22,6 +24,26 @@ const {examBank, examSample, examFree} = (() => {
   };
   const examBank = terms.map((params,i) => {
     const id = String.fromCharCode(i + 65);
+    if (params[0] === 'step') {
+      const [,lam,u0,den] = params;
+      const h = 1/den, u1 = +(u0*(1-lam*h)).toFixed(6), u2 = +(u1*(1-lam*h)).toFixed(6), bad2 = +(u1 - lam*h*u0).toFixed(6);
+      const t2 = +(2*h).toFixed(4), slope2 = +(-lam*u1).toFixed(6);
+      const whyGrid = '在 [0,1] 上取 h = 1/' + den + '，共走 N = ' + den + ' 步，第二步到达 t₂ = 2h = ' + t2 + '。';
+      const whyStep = '第一步 U₁ = ' + u0 + ' + (1/' + den + ')×(' + (-lam*u0) + ') = ' + u1 + '；第二步须用 U₁ 更新斜率为 ' + slope2 + '，得 U₂ = ' + u1 + ' + (1/' + den + ')×(' + slope2 + ') = ' + u2 + '。';
+      return {
+        id,type:'step',delayed:id==='Q',title:id==='Q'?'更换初值，独立手算 Euler 法':'前向 Euler 方法手算两步',
+        prompt:'考虑初值问题 u′ = −' + mul(lam) + 'u，u(0) = ' + u0 + '，在区间 [0, 1] 上采用步长 h = 1/' + den + ' 的前向 Euler 方法。',
+        equation:'Uₙ₊₁ = Uₙ + h(−' + mul(lam) + 'Uₙ)，　U₀ = ' + u0 + '，　h = 1/' + den,
+        ask:'写出 [0, 1] 上的总步数与 t₂ 时刻，并依次计算前两步数值解 U₁ 与 U₂。',
+        solution:whyGrid + whyStep,
+        items:[
+          item(i,'grid','区间 [0, 1] 共走几步？第二步对应的时刻 t₂ 是多少？',
+            ['N = ' + den + ' 步，t₂ = ' + t2, 'N = ' + (den+1) + ' 步，t₂ = ' + t2, 'N = ' + den + ' 步，t₂ = ' + (+(3*h).toFixed(4))],whyGrid,'1.1'),
+          item(i+1,'step','前向 Euler 法算出的 (U₁, U₂) 是哪一组？',
+            ['U₁ = ' + u1 + '，U₂ = ' + u2, 'U₁ = ' + u1 + '，U₂ = ' + bad2, 'U₁ = ' + (+(u0 - h).toFixed(6)) + '，U₂ = ' + (+(u0 - 2*h).toFixed(6))],whyStep,'1.2.4')
+        ]
+      };
+    }
     if (params.length === 1) {
       const p = params[0];
       const conversion = '由 τₙ = Rₙ/h 得 Rₙ = hτₙ = ' + O(p+1) + '。';
@@ -33,8 +55,8 @@ const {examBank, examSample, examFree} = (() => {
         ask:'按本章定义，写出一步误差 Rₙ 和整体误差可保证的最高幂次，说明换算与估计依据。',
         solution:conversion + summation,
         items:[
-          item(i,'def','样章中的 Rₙ 可保证到哪一阶？',[O(p+1),O(p),O(p+2)],conversion,'1.4.1'),
-          item(i+2,'order','整体误差可保证到哪一阶？',[O(p),O(p+1),O(p+2)],summation,'1.6')
+          item(i,'def','样章中的 Rₙ 可保证到哪一阶？',[O(p+1),O(p),O(p+2)],conversion,'1.3.1'),
+          item(i+2,'order','整体误差可保证到哪一阶？',[O(p),O(p+1),O(p+2)],summation,'1.5')
         ]
       };
     }
@@ -59,18 +81,24 @@ const {examBank, examSample, examFree} = (() => {
       items:[
         item(i,'grid','终点前共走多少步？',[steps, 'N = ' + T + '/h²', 'N = ' + mul(T) + 'h'],whyGrid,'1.1'),
         item(i+1,'prop','按题中递推，' + factor + 'ᴺ 的哪个上界对所有网格都成立？',
-          [e(m),'1','1 + ' + mul(L) + 'h'],whyProp,'1.5'),
+          [e(m),'1','1 + ' + mul(L) + 'h'],whyProp,'1.4'),
         item(i+3,'order','终点误差可保证的最高阶上界是哪一个？',
-          [O(p),O(p+1),p>1?O(p-1):O(p+2)],whyOrder,'1.6'),
+          [O(p),O(p+1),p>1?O(p-1):O(p+2)],whyOrder,'1.5'),
         item(i+2,'cond',alt?'若只知每步放大因子不超过 2，能否保证同阶？':'若只知每步新误差的界，能否保证同阶？',
           [alt?'不能保证，2ᴺ 没有与 h 无关的上界':'不能保证，还要控制旧误差的传播',
            alt?'能，单步放大倍数不超过常数即可':'能，把单步误差直接乘以步数即可',
-           '必然不收敛，因为无法得到原来的估计'],whyCond,'1.5')
+           '必然不收敛，因为无法得到原来的估计'],whyCond,'1.4')
       ]
     };
   });
   function examSample(q,mode='full') {
     const a = terms[q.id.charCodeAt(0)-65];
+    if (q.type === 'step') {
+      const [,lam,u0,den] = a, h = 1/den, u1 = +(u0*(1-lam*h)).toFixed(6), u2 = +(u1*(1-lam*h)).toFixed(6), t2 = +(2*h).toFixed(4);
+      if (mode==='short') return 'U₂ = ' + u2 + '。';
+      if (mode==='partial') return 'N = ' + den + '，t₂ = ' + t2 + '，U₁ = ' + u1 + '，U₂ = ' + (+(u1-lam*h*u0).toFixed(6)) + '。';
+      return 'N = ' + den + '，t₂ = ' + t2 + '，U₁ = ' + u1 + '，第二步更新斜率后得 U₂ = ' + u2 + '。';
+    }
     if (q.type === 'def') {
       const p = a[0];
       const end = '整体误差为 ' + O(p) + '。';
@@ -107,6 +135,15 @@ const {examBank, examSample, examFree} = (() => {
   function examFree(q,text) {
     const s = normalize(String(text||'').replace(/[\r\n]+/g,'。'));
     const a = terms[q.id.charCodeAt(0)-65];
+    if (q.type === 'step') {
+      const [,lam,u0,den] = a, h = 1/den, u1 = +(u0*(1-lam*h)).toFixed(6), u2 = +(u1*(1-lam*h)).toFixed(6), t2 = +(2*h).toFixed(4);
+      const numMatch = (re) => { const m = s.match(re); return m ? Number(m[1]) : null; };
+      const gN = numMatch(/(?:n=|共走?|步数为?)(\d+)/), gT2 = numMatch(/t2[=为是]([0-9.]+)/);
+      const gridOk = (gN !== null || gT2 !== null) ? ((gN === null || gN === den) && (gT2 === null || Math.abs(gT2 - t2) < 1e-4)) : null;
+      const v1 = numMatch(/u1[=≈为是](-?[0-9.]+)/), v2 = numMatch(/u2[=≈为是](-?[0-9.]+)/);
+      const stepOk = (v1 !== null && v2 !== null) ? (Math.abs(v1 - u1) < 1e-4 && Math.abs(v2 - u2) < 1e-4) : (v2 !== null && Math.abs(v2 - u2) >= 1e-4 ? false : null);
+      return [gridOk, stepOk];
+    }
     const p = q.type==='def'?a[0]:a[3];
     const marks = {grid:[],prop:[],order:[],cond:[],def:[]};
     const statements = s.replace(/(^|[。;!,、])[^。;!,、?]*\?/g,'$1。');

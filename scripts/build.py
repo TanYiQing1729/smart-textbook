@@ -141,11 +141,13 @@ def build(root: pathlib.Path = ROOT, out_path: pathlib.Path | None = None, skip_
     def read_js(paths: list[str]) -> str:
         return "\n;\n".join((root / p).read_text(encoding="utf-8").strip() for p in paths)
 
-    default_sec = str(toc.get("defaultSection", "1.6"))
+    default_sec = str(toc.get("defaultSection", "1.1"))
+    book_version = str(toc.get("version", "智慧教材 3.0"))
     js_parts = [
         "'use strict';",
         f"// 自动构建自 content/toc.yaml 与 content/ch01/*.md\nconst chapter = {safe_json(chapters)};",
         f"const DEFAULT_SECTION = {safe_json(default_sec)};",
+        f"const BOOK_VERSION = {safe_json(book_version)};",
         read_js(JS_BEFORE_NOTES),
         f"const courseNotes = {safe_json(course_notes)};",
         read_js(JS_AFTER_NOTES),
@@ -157,7 +159,7 @@ def build(root: pathlib.Path = ROOT, out_path: pathlib.Path | None = None, skip_
     # 6. 注入模板
     katex_head, is_offline = inline_katex_assets(root)
     template = (root / "src/template.html").read_text(encoding="utf-8")
-    title = f"{toc.get('bookTitle', '微分方程数值解法')} · {toc.get('version', '智慧教材 2.0')}"
+    title = f"{toc.get('bookTitle', '微分方程数值解法')} · {book_version}"
 
     final_html = (
         template.replace("{{TITLE}}", title)

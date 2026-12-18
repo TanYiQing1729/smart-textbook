@@ -26,21 +26,21 @@ function inspectWork(t){
    const short=v=>String(+v.toPrecision(7));
    const values=Array.from({length:n+1},(_,j)=>(1-h)**j);
    let explain='在 u′ = −u，u(0) = 1 的条件下，前向 Euler 每一步都用当前的 Uₙ 计算斜率。代入 h = '+size[1]+'，有 Uₙ₊₁ = (1−h)Uₙ。\n'+values.slice(1).map((x,j)=>'第 '+(j+1)+' 步　'+short(values[j])+' × '+short(1-h)+' ≈ '+short(x)).join('\n');
-   want('methods','1.2.1','沿当前点的切线向前走','在第一步，你准备把哪个值代入右端函数？',['当前的数值是 Uₙ，斜率是 −Uₙ。','把起点的高度与斜率乘步长的结果相加。走第二步时记得更新斜率。'],explain);
-   let checked=0;
-   for(let j=1;j<=n;j++){
-     let found=entries.find(e=>new RegExp('(?:u|y)'+j+'[=≈]').test(e.z));
-     let match=found?.z.match(/[=≈](-?\d+(?:\.\d+)?)(?:[。.,]|$)/);
-     if(!match){result.question='请补写第 '+j+' 步的计算值，例如用 U_'+j+' = … 标注。';break}
-     const approx=match[1].split('.')[1]?.length??0;
-     if(Math.abs(Number(match[1])-values[j])>Math.max(1e-7,approx>=2?0.51*10**(-approx):1e-7)){
-       gap(found,'核对取斜率的起点和步长');result.headline='再算一次第 '+j+' 步';result.question='这一行的起点应该是 '+short(values[j-1])+'。这里的斜率是多少？有没有乘以步长？';break
-     }
-     mark(found,'与第 '+j+' 步的数值一致');checked++
-   }
-   if(checked===n){done();result.headline='已核对 '+n+' 步数值';result.question='计算结果吻合。若把步长减半，想走到原来的时刻，需要几步？'}
- }else if(issueTau&&newPower&&!/h\^3|改进/.test(whole)){
-   want('def','1.4.1','比较两种误差记号','你写的 τₙ 比 Rₙ 多了一个分母。幂次会怎么变？',
+    want('step','1.2.4','沿当前点的切线向前走','在第一步，你准备把哪个值代入右端函数？',['当前的数值是 Uₙ，斜率是 −Uₙ。','把起点的高度与斜率乘步长的结果相加。走第二步时记得更新斜率。'],explain);
+    let checked=0;
+    for(let j=1;j<=n;j++){
+      let found=entries.find(e=>new RegExp('(?:u|y)'+j+'[=≈]').test(e.z));
+      let match=found?.z.match(/[=≈](-?\d+(?:\.\d+)?)(?:[。.,]|$)/);
+      if(!match){result.question='请补写第 '+j+' 步的计算值，例如用 U_'+j+' = … 标注。';break}
+      const approx=match[1].split('.')[1]?.length??0;
+      if(Math.abs(Number(match[1])-values[j])>Math.max(1e-7,approx>=2?0.51*10**(-approx):1e-7)){
+        gap(found,'核对取斜率的起点和步长');result.states.step='v';result.headline='再算一次第 '+j+' 步';result.question='这一行的起点应该是 '+short(values[j-1])+'。这里的斜率是多少？有没有乘以步长？';break
+      }
+      mark(found,'与第 '+j+' 步的数值一致');checked++
+    }
+    if(checked===n){result.states.step='f';done();result.headline='已核对 '+n+' 步数值';result.question='计算结果吻合。若把步长减半，想走到原来的时刻，需要几步？'}
+  }else if(issueTau&&newPower&&!/h\^3|改进/.test(whole)){
+    want('def','1.3.1','比较两种误差记号','你写的 τₙ 比 Rₙ 多了一个分母。幂次会怎么变？',
     ['先写出 τₙ 与 Rₙ 的等式，在同一行保留分母 h。','把 h² 写成 h × h。约去一个 h 后，还剩几个 h？'],
     '若本讲义的一步误差 Rₙ = O(h²)，则存在与网格无关的 C 使 |Rₙ| ≤ Ch²。由 τₙ = Rₙ/h 及 h > 0，得 |τₙ| ≤ Ch。因此 τₙ = O(h)。换了定义，数值方法本身没有改变。');
    let rel=search(/τn?=rn\/h/),wrong=search(/τn?=(rn\/h=)?o\(h\^?2\)|τn?.{0,6}是二阶/),ok=search(/τn?=(rn\/h=)?o\(h\)|τn?.{0,6}一阶/);
@@ -48,7 +48,7 @@ function inspectWork(t){
    else if(ok&&rel){mark(ok,'与换算关系一致');result.states.def='f';done()}else if(ok){gap(ok,'补上换算依据')}
  }else if(issueStability&&!/每步新误差|终点误差|整体误差/.test(a)){
    const pure=/\(1\+h\)/.test(whole)&&!/\(1\+hl\)/.test(whole);
-   want('prop','1.5','核对稳定性所要求的条件','某一步允许放大时，连续 N 步的总放大倍数是否仍有统一上界？',
+   want('prop','1.4','核对稳定性所要求的条件','某一步允许放大时，连续 N 步的总放大倍数是否仍有统一上界？',
     ['稳定性的考察区间固定。比较各个网格时，请先写出带 N 的连乘。',pure?'用 1 + h ≤ exp(h)。Nh 固定时，exp(Nh) 是否依赖网格？':'从 (1 + hL)ᴺ ≤ exp(LNh) 出发，考虑 Nh 固定时的上界。'],
     pure?'在 [0,1] 且 Nh = 1 的条件下，反复使用递推界得到 |d_N| ≤ (1+h)ᴺ |d₀| ≤ exp(Nh)|d₀| = e |d₀|。对任意 n ≤ N 同样成立。总放大倍数有统一上界，这个估计足以证明固定区间上的初值稳定性。':'本章的一般判据是，在固定区间上，若每次扰动至多乘 1+hL，经过 n 步后总因子至多 exp(Lnh) ≤ exp(L(T−t₀))。它与步长无关，因此可以保证初值稳定。判断其他递推时，请先核对它是否满足相应的单步界。');
    let bad=search(/(稳定要求|稳定就是|需要|必须)?每一?步都?(不能|不许)放大|所以.{0,5}不稳定/);
@@ -65,20 +65,20 @@ function inspectWork(t){
     want('grid','1.1','先确定求和的项数','从 0 走到 1，若每步走 h，一共要走几步？',['终点的位置等于起点加上 N 个步长。','在 [0,1] 上，步数与步长的乘积是 1。'],full);
     if(falseGrid){gap(falseGrid,'把这个步数乘回步长，看是否到达 1');result.states.grid='v'}
    }else if(!hasBound){
-    want('prop','1.5',last?'整体误差阶写对了，还缺一个依据':'检查旧误差的传播','第一步的偏差还要经过许多次递推。为什么它传到终点时，仍能用固定倍数来估计？',
+    want('prop','1.4',last?'整体误差阶写对了，还缺一个依据':'检查旧误差的传播','第一步的偏差还要经过许多次递推。为什么它传到终点时，仍能用固定倍数来估计？',
      ['把旧误差和新误差分开。旧误差要继续传，新产生的偏差只从这一刻开始传播。','试着从 |eₙ₊₁| ≤ (1+hL)|eₙ| + Ch² 写出连乘。利用 1+x ≤ exp(x)，再代入 Nh = 1。'],full);
     let line=last||wrongOrder||search(/每一?步都?不能放大|直接相加|不用管放大|n[o(]/);
     if(line){gap(line,'把各步相加之前，还需控制传播');result.states.prop='v'}
    }else{
     mark(mul,'已经提到与网格无关的放大界');result.states.prop='f';
-    want('order','1.6','把每项的上界加起来','每份贡献都能控制住了。把项数乘回去，h 最后剩几次方？',
+    want('order','1.5','把每项的上界加起来','每份贡献都能控制住了。把项数乘回去，h 最后剩几次方？',
      ['先写每项乘上传播因子后的上界。','N = 1/h，至多累积 N 份，每份至多为 exp(L)Ch²。'],full);
     if(wrongOrder){gap(wrongOrder,'这里还要计入总步数');result.states.order='v'}
     else if(last&&grid){mark(last,'整体阶与推导相符');result.states.order='f';done()}
     else if(!grid){result.question='请补写 Nh = 1 对应的总步数，再把它代入误差界。'}
    }
  }else{
-   let row=getTopic(t.problem+'\n'+t.work,''),r=row?.[0]||t.origin||'1.6',n=courseNotes[r.slice(0,3)]||courseNotes['1.6'];
+   let row=getTopic(t.problem+'\n'+t.work,''),r=row?.[0]||t.origin||'1.5',n=courseNotes[r.slice(0,3)]||courseNotes['1.5'];
    let question=row?row[2]:'请补充题目的已知条件、想证明的结论，以及你最拿不准的一行。';
    want(row?.[3]||n.skill,r,'需要更多信息才能逐行核对',question,[n.goal,n.trap],n.brief+'\n'+n.formula+'\n'+n.answer);
    result.known=false;for(let e of entries)e.note='未自动判定';
@@ -88,7 +88,8 @@ function inspectWork(t){
 }
 function attachAdvice(t){
  const r=t.report;
- if(r.ok&&r.k==='methods'){recommend('learn','1.3','看看预测和校正','接下来比较一次预测与校正后的终点值。')}
+ if(r.ok&&r.k==='step'){recommend('exam','step','换一道题独立手算','当前手算结果已吻合。用未见过的新初值问题独立验证单步构造与计算。')}
+ else if(r.ok&&r.k==='methods'){recommend('learn','1.6','看看预测和校正','接下来比较显式改进 Euler 与隐式梯形法的终点值。')}
  else if(r.ok){recommend('exam',r.k==='def'?'def':'prop','换一道新题独立验证','当前推导已包含关键依据。用未见过的题目检验能否独立完成。')}
  else if(r.known)recommend('learn',r.ref,'回看 '+secTitle(r.ref),'先检查'+kName(r.k)+'，再回到原稿。');
  else recommend('practice',r.k,'练习相关知识','本地规则暂时不能核对这份答案。可按讲义做相关练习。');

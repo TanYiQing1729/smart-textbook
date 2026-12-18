@@ -5,10 +5,11 @@ function pickQuestion(type){
  return (delayed&&available.find(q=>q.delayed))||available.find(q=>!q.delayed)
 }
 function lobby(){
- let type=s.testType||((s.suggest?.to==='exam'?s.suggest.target:s.focus)==='def'?'def':'prop'),q=pickQuestion(type);
- let reason=s.suggest?.to==='exam'&&s.suggest.target===type?s.suggest.why:s.results.length?'优先换一道未见过的题，单独核对你能完成的推理。':type==='def'?'核对 Rₙ 与 τₙ 的记号约定，再由一步误差判断整体误差阶。':s.skills.prop==='h'?'你已在帮助下完成传播估计。这次换题独立检验。':'从新的误差递推式出发，独立检验能否把局部误差与整体误差联系起来。';
+ let hintType=s.suggest?.to==='exam'?s.suggest.target:s.focus;
+ let type=s.testType||(hintType==='step'?'step':hintType==='def'?'def':'prop'),q=pickQuestion(type);
+ let reason=s.suggest?.to==='exam'&&s.suggest.target===type?s.suggest.why:s.results.length?'优先换一道未见过的题，单独核对你能完成的推理。':type==='step'?'独立完成前向 Euler 步数定位与两步手算，检验是否及时更新斜率。':type==='def'?'核对 Rₙ 与 τₙ 的记号约定，再由一步误差判断整体误差阶。':s.skills.prop==='h'?'你已在帮助下完成传播估计。这次换题独立检验。':'从新的误差递推式出发，独立检验能否把局部误差与整体误差联系起来。';
  return `<section class="box work"><div class="eyebrow">备考 · 迁移验证</div><h1>换一道题，独立走完推导</h1><p>${esc(reason)}</p>
- ${pill('type',[['prop','误差传播与收敛'],['def','误差定义换算']],type)}
+ ${pill('type',[['step','单步构造与计算'],['prop','误差传播与收敛'],['def','误差定义换算']],type)}
  ${q?`<div class="ticket"><div class="eyebrow">${q.delayed?'异日复测':'独立新题'}　${q.id}</div><h2>${q.title}</h2><p>${q.items.map(r=>skills[r.skill]).join('　·　')}</p>
  <div class="fine">${i('lock')} 开始后收起助教、讲义和历史记录。需要帮助时可保留草稿转成练习。</div>${b('startExam','开始独立作答 '+i('arrow'),q.id,'btn primary')}</div>`:`<div class="ticket">该组暂无未见题。请改选另一组，或在练习中回顾旧题。</div>`}
  <div class="flex"><h3>备考记录</h3><span class="mini">本档案已接触 ${s.used.length} 题</span></div>
@@ -63,11 +64,14 @@ function submitExam(sim=false){
     if(!reasoning){proof.push(a.skill);states[a.skill]='p'}
   }else{fail.push(a.skill);if(marks[j]===false)states[a.skill]='v'}
  });
- let miss=fail[0],ref=refs[miss]||'1.3';
- if(total===q.items.length)recommend('learn','1.3','比较两种二阶方法','每一步都有了依据。读 §1.3，比较一次校正和求解隐式方程。');
+ let miss=fail[0],ref=refs[miss]||'1.6';
+ if(total===q.items.length){
+   if(q.type==='step')recommend('learn','1.3','进入局部误差分析','单步构造与手算已独立通过。接下来读 §1.3，定量刻画局部截断误差。');
+   else recommend('learn','1.6','比较两种二阶方法','每一步都有了依据。读 §1.6，比较显式改进 Euler 与隐式梯形法。');
+ }
  else if(q.type==='prop'&&total===1&&marks[2]===true){
-   ref='1.6';recommend('practice','order','补写求和过程','结论正确，推理仍待核实。回到 §1.6，说明有几项、每项最多多大。')
- }else if(miss==='cond')recommend('learn','1.5','回看 §1.5','其余三项已独立完成。对照自检第 4 题，找出缺少统一放大界时无法推出的结论。');
+   ref='1.5';recommend('practice','order','补写求和过程','结论正确，推理仍待核实。回到 §1.5，说明有几项、每项最多多大。')
+ }else if(miss==='cond')recommend('learn','1.4','回看 §1.4','其余三项已独立完成。对照自检第 4 题，找出缺少统一放大界时无法推出的结论。');
  else recommend('learn',ref,'回看 §'+ref,`优先核实${skills[miss]}，已通过的部分无需重做。`);
  let ev=log(`备考 · 题 ${t.id}　${total}/${marks.length} 项`,evidence,states,s.suggest.why,ref,{q:t.id,proof,sim,scores:marks});
  s.results.push({id:t.id,at:ev.at,marks,evidence,ev,sim,reco:{...s.suggest},format:t.format,answers:t.answers,draft:t.text});

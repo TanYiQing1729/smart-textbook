@@ -155,7 +155,7 @@ function samplePaper(j){
  if(db.active!=='paper')db.paperReturn=db.active;
  cancelImageWork();stopModel();modelOption=null;courseFig.reset?.();
  s=db.people.paper=fresh('推导演示',true);db.active='paper';
- enterPhoto('1.6');s.photo={...paper(),...worksheets[j],stage:'edit',sample:j,imgName:'演示草稿 · 自带转写'};mediaStore.paper=exampleSheet(j);render()
+ enterPhoto('1.5');s.photo={...paper(),...worksheets[j],stage:'edit',sample:j,imgName:'演示草稿 · 自带转写'};mediaStore.paper=exampleSheet(j);render()
 }
 async function readPicture(vision){
  const image=mediaStore[db.active],t=s.photo;if(!image||!t)return;
