@@ -1,0 +1,43 @@
+bookTitle: 微分方程数值解法
+version: 智慧教材 2.0
+chapterNumber: 1
+chapterTitle: 常微分方程初值问题的数值解法
+chapterSubtitle: 从 Euler 方法到单步法的收敛性
+defaultSection: '1.6'
+sections:
+- id: '1.1'
+  slug: ivp-grid
+  title: 为什么微分方程需要离散化？
+  file: ch01/ivp-grid.md
+- id: '1.2'
+  slug: euler-method
+  title: Euler 方法：同一个格式，三种理解方式
+  file: ch01/euler-method.md
+- id: '1.3'
+  slug: trapezoidal-heun
+  title: 改用梯形求积：精度与计算成本之间的选择
+  file: ch01/trapezoidal-heun.md
+- id: '1.4'
+  slug: truncation-error
+  title: 截断误差：首先检查走一步走得准不准
+  file: ch01/truncation-error.md
+- id: '1.5'
+  slug: stability
+  title: 稳定性：误差不仅会产生，还会传播
+  file: ch01/stability.md
+- id: '1.6'
+  slug: convergence
+  title: 收敛性：把局部误差与误差传播联系起来
+  file: ch01/convergence.md
+- id: '1.7'
+  slug: numerical-exp
+  title: 一个可复现的数值实验
+  file: ch01/numerical-exp.md
+- id: '1.8'
+  slug: higher-order
+  title: 如何进一步构造高阶方法：从 Euler 走向 RK 与 Adams
+  file: ch01/higher-order.md
+- id: check
+  slug: self-check
+  title: 本讲学习自检
+  file: ch01/self-check.md

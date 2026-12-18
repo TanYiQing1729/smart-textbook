@@ -1,0 +1,51 @@
+.lecture{min-width:0;line-height:1.95;overflow-wrap:anywhere;text-align:left}
+.lecture p{margin:1em 0;line-height:1.95;letter-spacing:.012em}
+.lecture h3{font-size:1.12em;line-height:1.65;font-weight:650;margin:1.75em 0 .8em;scroll-margin-top:110px}
+.lecture .chapter-anchor{color:#087b76;font-variant-numeric:tabular-nums}
+.lecture strong{font-weight:650}
+.lecture math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math;line-height:normal;letter-spacing:normal}
+.lecture .chapter-inline{font-size:1.08em;color:inherit;white-space:nowrap}
+.lecture .chapter-equation{max-width:100%;margin:1.1em 0;padding:1.05em 1em;background:#f5f8fa;color:#152f42;border-radius:12px;overflow-x:auto;overflow-y:hidden;line-height:1.5;scrollbar-width:thin}
+.lecture .chapter-key{background:#ebf7f4;color:#10524d}
+.lecture .chapter-equation math{width:max-content;min-width:0;display:block math;margin:0 auto;font-size:1.17em;white-space:nowrap}
+.lecture .chapter-equation mtd{padding:.18em .1em;vertical-align:middle}
+.lecture .chapter-equation mtd:first-child{text-align:right}
+.lecture .chapter-equation mtd+ mtd{text-align:left}
+.lecture .chapter-table{width:100%;overflow-x:auto;scrollbar-width:thin;margin:1.3em 0;border:1px solid #dfe7eb;border-radius:12px;box-sizing:border-box}
+.lecture .chapter-table table{width:100%;min-width:31em;border-collapse:collapse;font-size:.92em;color:inherit;margin:0;line-height:1.7}
+.lecture .chapter-table th,.lecture .chapter-table td{padding:.7em .95em;text-align:left;border:0;border-bottom:1px solid #e5ebee;vertical-align:middle}
+.lecture .chapter-table th{background:#eff5f6;font-weight:600;color:#254754}
+.lecture .chapter-table [align=right]{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lecture .chapter-table tbody tr:last-child td{border-bottom:none}
+.lecture .chapter-code{background:#142e3f;color:#f2f7f7;border-radius:12px;margin:1.3em 0;overflow:hidden}
+.lecture .chapter-code>span{display:block;letter-spacing:.12em;font-size:11px;color:#98cec7;font-weight:600;padding:1.3em 1.55em 0}
+.lecture .chapter-code pre{margin:0;padding:1em 1.25em;background:transparent;overflow-x:auto;line-height:1.75;font-size:.9em;white-space:pre;tab-size:4;scrollbar-width:thin}
+.lecture .chapter-code code{font-family:Consolas,monospace;color:inherit;background:transparent}
+.lecture .chapter-source{color:#536a79;border-bottom:1px solid #e2eaed;padding:0 0 1em;font-size:.92em}
+.lecture .chapter-source summary{color:#08746e;font-weight:600;cursor:pointer}
+.lecture .chapter-source[open] summary{margin-bottom:.6em}
+.lecture .chapter-source p{margin:.45em 0}
+.lecture ol{padding-left:1.55em}
+.lecture li{padding:.45em 0 .45em .35em;scroll-margin-top:110px}
+.lecture li::marker{color:#08746e;font-weight:650}
+.lecture>:first-child{margin-top:0}
+.lecture>:last-child{margin-bottom:0}
+@media(max-width:540px){.lecture .chapter-equation{padding:.9em .6em}.lecture .chapter-equation math{font-size:1.08em}}
+/* 规范数学环境卡片（定义 / 引理 / 定理 / 证明 / 注） */
+.lecture .math-block{margin:1.25em 0;padding:1em 1.2em;border-radius:12px;border-left:4px solid #087b76;background:#f5faf9}
+.lecture .math-block-title{font-weight:700;color:#104f4a;margin-bottom:.45em;font-size:.98em}
+.lecture .math-block.kind-definition{border-left-color:#0b7a75;background:#f1faf8}
+.lecture .math-block.kind-lemma{border-left-color:#3a6ea5;background:#f4f8fc}
+.lecture .math-block.kind-lemma .math-block-title{color:#264b73}
+.lecture .math-block.kind-theorem{border-left-color:#076a5f;background:#eaf6f3}
+.lecture .math-block.kind-corollary{border-left-color:#2d7d74;background:#f2faf8}
+.lecture .math-block.kind-proof{border-left-color:#9bb0b8;background:#f8fafb}
+.lecture .math-block.kind-proof .math-block-title{color:#4a606d;font-style:italic}
+.lecture .math-block.kind-remark{border-left-color:#d49b4b;background:#fcf8f0}
+.lecture .math-block.kind-remark .math-block-title{color:#7c521b}
+.lecture .math-block>:last-child{margin-bottom:0}
+.lecture .math-block .qed{float:right;color:#5d7480;font-style:normal}
+/* KaTeX 公式容器排版微调 */
+.lecture .chapter-equation .katex-display{margin:0}
+.lecture .chapter-equation .katex{font-size:1.12em}
+.lecture .chapter-inline .katex{font-size:1.03em}
